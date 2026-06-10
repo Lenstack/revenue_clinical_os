@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ./server
+      dockerfile: docker/api/Dockerfile.dev
+    volumes:
+      - ./server:/app
+    environment:
+      - APP_ENV=dev
+      - DENTALOS_APP_ENV=dev
+      - WATCH_MODE=true
+
+  agent-runner:
+    environment:
+      - APP_ENV=dev
+    deploy:
+      replicas: 1
+
+  worker:
+    environment:
+      - APP_ENV=dev
+
+  scheduler:
+    environment:
+      - APP_ENV=dev
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  minio:
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  jaeger:
+    ports:
+      - "16686:16686"
+
+  prometheus:
+    ports:
+      - "9090:9090"
+
+  grafana:
+    ports:
+      - "3001:3000"
+
+  # Dev tools
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    networks:
+      - dentalos_internal

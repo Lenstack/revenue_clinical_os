@@ -1,0 +1,82 @@
+app:
+  name: "DentalOS"
+  env: "production"
+  port: 3000
+  debug: false
+
+database:
+  url: "${DATABASE_URL}"
+  max_open: 100
+  max_idle: 25
+  conn_max_lifetime: "15m"
+
+redis:
+  url: "redis://${REDIS_HOST}:6379"
+  password: "${REDIS_PASSWORD}"
+
+auth:
+  access_token_ttl: "15m"
+  refresh_token_ttl: "720h"
+  cookie_domain: ".dentalos.app"
+  cookie_secure: true
+  private_key_path: "/run/secrets/jwe_private_key.pem"
+  public_key_path: "/run/secrets/jwe_public_key.pem"
+
+rate_limit:
+  public:
+    requests: 20
+    window: "1m"
+  auth_login:
+    requests: 5
+    window: "1m"
+  auth_reset:
+    requests: 3
+    window: "1h"
+  api_default:
+    requests: 120
+    window: "1m"
+  api_search:
+    requests: 60
+    window: "1m"
+  api_reports:
+    requests: 10
+    window: "1m"
+  api_ai_agent:
+    requests: 30
+    window: "1m"
+  webhook_incoming:
+    requests: 1000
+    window: "1m"
+
+agents:
+  runner:
+    concurrency: 10
+    poll_interval: "500ms"
+    default_timeout: "60s"
+  llm:
+    provider: "openai"
+    api_key: "${OPENAI_API_KEY}"
+    model: "gpt-4o"
+    vision_model: "gpt-4o"
+    embedding_model: "text-embedding-3-large"
+    max_tokens: 4096
+    timeout: "30s"
+  circuit_breaker:
+    failure_threshold: 5
+    reset_timeout: "2m"
+  escalation:
+    default_deadline: "4h"
+    notification_channels:
+      - "whatsapp"
+      - "email"
+
+storage:
+  endpoint: "minio:9000"
+  access_key: "${MINIO_ACCESS_KEY}"
+  secret_key: "${MINIO_SECRET_KEY}"
+  bucket: "dentalos"
+  use_ssl: false
+
+observability:
+  jaeger_endpoint: "http://jaeger:14268/api/traces"
+  metrics_port: 9090

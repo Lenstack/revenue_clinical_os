@@ -1,0 +1,80 @@
+app:
+  name: "DentalOS"
+  env: "dev"
+  port: 3000
+  debug: true
+
+database:
+  url: "postgres://dentalos_user:dentalos_pass@localhost:5432/dentalos?sslmode=disable"
+  max_open: 25
+  max_idle: 10
+  conn_max_lifetime: "5m"
+
+redis:
+  url: "redis://localhost:6379"
+  password: ""
+
+auth:
+  access_token_ttl: "15m"
+  refresh_token_ttl: "720h"  # 30 days
+  cookie_domain: "localhost"
+  cookie_secure: false
+  private_key_path: "./secrets/jwe_private_key.pem"
+  public_key_path: "./secrets/jwe_public_key.pem"
+
+rate_limit:
+  public:
+    requests: 20
+    window: "1m"
+  auth_login:
+    requests: 5
+    window: "1m"
+  auth_reset:
+    requests: 3
+    window: "1h"
+  api_default:
+    requests: 120
+    window: "1m"
+  api_search:
+    requests: 60
+    window: "1m"
+  api_reports:
+    requests: 10
+    window: "1m"
+  api_ai_agent:
+    requests: 30
+    window: "1m"
+  webhook_incoming:
+    requests: 1000
+    window: "1m"
+
+agents:
+  runner:
+    concurrency: 2
+    poll_interval: "1s"
+    default_timeout: "30s"
+  llm:
+    provider: "openai"
+    api_key: ""
+    model: "gpt-4o"
+    max_tokens: 4096
+    timeout: "30s"
+  circuit_breaker:
+    failure_threshold: 5
+    reset_timeout: "2m"
+  escalation:
+    default_deadline: "4h"
+    notification_channels:
+      - "whatsapp"
+      - "email"
+
+storage:
+  endpoint: "localhost:9000"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+  bucket: "dentalos"
+  use_ssl: false
+
+observability:
+  jaeger_endpoint: "http://localhost:14268/api/traces"
+  metrics_port: 9090

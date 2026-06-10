@@ -1,0 +1,48 @@
+# Go binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.test.exe
+
+# Go build outputs
+/bin/
+/build/
+/dist/
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Secrets
+/secrets/
+
+# Dependencies
+vendor/
+
+# Coverage
+coverage.out
+coverage.html
+profile.cov
+
+# Go workspace
+go.work
+go.work.sum
+
+# Temporary files
+/tmp/

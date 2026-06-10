@@ -1,0 +1,4 @@
+secrets/
+server/api
+*.exe
+coverage.out

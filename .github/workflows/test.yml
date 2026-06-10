@@ -1,0 +1,118 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/test.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "server/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./server
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: ./.github/actions/setup-go
+        with:
+          working-directory: ./server
+
+      - name: Run unit tests
+        run: make test-unit
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: server/coverage.out
+          retention-days: 7
+
+  coverage-gate:
+    name: Coverage Gate (80%)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./server
+    needs: [unit]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: ./.github/actions/setup-go
+        with:
+          working-directory: ./server
+
+      - name: Download coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+
+      - name: Check coverage gate
+        run: make coverage-gate
+
+  integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./server
+    needs: [unit]
+    if: false # Disabled until integration tests exist
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: dentalos_test
+          POSTGRES_USER: dentalos_user
+          POSTGRES_PASSWORD: dentalos_test_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready -U dentalos_user
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: ./.github/actions/setup-go
+        with:
+          working-directory: ./server
+
+      - name: Run integration tests
+        run: make test-integration
+        env:
+          DATABASE_URL: postgres://dentalos_user:dentalos_test_pass@localhost:5432/dentalos_test?sslmode=disable
+          REDIS_URL: redis://localhost:6379

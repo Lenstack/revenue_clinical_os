@@ -1,0 +1,31 @@
+name: "Setup Go"
+description: "Setup Go environment with caching"
+inputs:
+  go-version:
+    description: "Go version to use"
+    required: false
+    default: "1.26.2"
+  working-directory:
+    description: "Working directory for Go commands"
+    required: false
+    default: "./server"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache: true
+        cache-dependency-path: ${{ inputs.working-directory }}/go.sum
+
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ca-certificates
+
+    - name: Set working directory
+      shell: bash
+      run: echo "GO_WORKDIR=${{ inputs.working-directory }}" >> $GITHUB_ENV

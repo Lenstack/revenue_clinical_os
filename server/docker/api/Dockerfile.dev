@@ -1,0 +1,20 @@
+# ── Development Build with Air Hot-Reload ─────────────────────────
+FROM golang:1.26.2-alpine
+
+RUN apk add --no-cache git ca-certificates curl
+
+WORKDIR /app
+
+# Install Air for hot reload
+RUN go install github.com/air-verse/air@latest
+
+# Cache dependencies
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy source
+COPY . .
+
+EXPOSE 3000
+
+CMD ["air", "-c", ".air.toml"]
